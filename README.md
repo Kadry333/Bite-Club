@@ -1,105 +1,79 @@
-# Full-Stack Monorepo
+# Bite-Club
 
-This project is organized as a monorepo with a monolithic backend.
+Bite-Club is a restaurant ordering platform built as an ITI graduation project by a team of five. This repository is my fork of the team's codebase; the original lives at [ramadanmohamedramadan111-ai/Bite-Club](https://github.com/ramadanmohamedramadan111-ai/Bite-Club).
 
-## Structure
+## The team
 
-```text
-project/
-├── docker-compose.yml
-├── docker/
-│   ├── Dockerfile.api
-│   ├── Dockerfile.dashboard
-│   ├── Dockerfile.web
-│   ├── Dockerfile.admin
-│   └── Dockerfile.ai
-├── apps/
-│   ├── backend/
-│   │   └── api/          Laravel
-│   ├── frontend/
-│   │   ├── dashboard/    React + Vite
-│   │   ├── admin/    React + Vite
-│   │   └── web/          Next.js
-│   └── ai/               Django
-├── nginx/
-│   └── conf.d/
-│       └── default.conf
-└── scripts/
-    ├── init.sh
-    ├── start.sh
-    └── stop.sh
-```
+Five of us built it together:
 
-## Services
+- Ramadan Mohamed - [@ramadanmohamedramadan111-ai](https://github.com/ramadanmohamedramadan111-ai)
+- Amr Shoukry - [@AmrShoukry](https://github.com/AmrShoukry)
+- Kareem Kadry - [@Kadry333](https://github.com/Kadry333)
+- [@ahmed-elemam7](https://github.com/ahmed-elemam7)
+- Mawadah Elmashad - [@mawadaelmeshad](https://github.com/mawadaelmeshad)
 
-- `api`: Laravel backend
-- `dashboard`: React admin dashboard
-- `web`: Next.js frontend
-- `admin`: React admin dashboard
-- `ai`: Django AI service
-- `db`: MySQL database
-- `nginx`: reverse proxy and domain router
+## What I built
 
-## Domains
+Most of my work was the Laravel API:
 
-- `api.localhost:8080` routes to the Laravel backend
-- `dashboard.localhost:8080` routes to the React dashboard
-- `web.localhost:8080` routes to the Next.js app
-- `admin.localhost:8080` routes to the React admin dashboard
-- `ai.localhost:8080` routes to the Django AI service
+- Authentication: registration and login, email and phone verification, OTP codes, password reset, and guest browsing.
+- User profiles and user search.
+- Social feed: posts, likes and post images, plus the admin endpoints for moderating posts.
+- Friends and groups: friend requests, friendships, groups and group members.
+- Wallet, and loyalty points: point transactions, weekly streaks, badges, referrals, point gifts and redemptions.
+- Leaderboard, and the admin side of it: dashboard stats, admin orders and user management with bans.
+- Restaurant side: profile and settings, opening hours, dashboard analytics and reviews.
+- General settings, and the middleware that authenticates internal calls between the API and the AI service.
 
-Add this to `/etc/hosts`:
+I also wrote the Django AI service in `apps/ai`:
 
-```text
-127.0.0.1 api.localhost dashboard.localhost web.localhost ai.localhost
-```
+- `ai_assistant`: an OpenAI-backed agent with a prompt builder, a tool executor, a conversation manager, and a client that calls back into the Laravel API.
+- `review_rag`: review embeddings and vector search.
 
-## First Time Setup
+The API Dockerfile and the compose wiring for the API were mine as well.
 
-If you are starting from scratch:
+The rest of the platform - the Next.js web app, the React dashboards, the Expo mobile app, the smart waiter service and the payment webhooks - was built by the other four.
 
-```bash
-git clone <repo-url>
-cd Graduation-Project-ITI
-```
+## Stack
 
-If the repository is already cloned:
+- API: Laravel (PHP 8.3), MySQL 8, Laravel Reverb for websockets
+- AI service: Django (Python 3.12) with the OpenAI API
+- Front ends: Next.js and React (Vite) apps, plus an Expo mobile app
+- Infrastructure: Docker Compose, with nginx as a reverse proxy routing each app to its own subdomain
 
-```bash
-cd Graduation-Project-ITI
-```
+## Running it locally
 
-Install project dependencies:
+Requires Docker and Docker Compose.
 
-```bash
-docker compose run --rm api composer install
-docker compose run --rm dashboard npm install
-docker compose run --rm web npm install
-```
+1. Add the subdomains to your hosts file:
 
-Start the stack:
+   ```
+   127.0.0.1 api.localhost dashboard.localhost web.localhost admin.localhost ai.localhost
+   ```
 
-```bash
-docker compose build
-docker compose up -d
-```
+2. First run only, build the images and scaffold the apps:
 
-`scripts/init.sh` is only for bootstrapping a brand-new empty scaffold.
+   ```bash
+   chmod +x scripts/init.sh
+   ./scripts/init.sh
+   ```
 
-## Daily Commands
+3. Start everything:
 
-```bash
-docker compose up -d
-docker compose down
-docker compose logs -f api
-docker compose exec api bash
-docker compose exec dashboard sh
-docker compose exec web sh
-docker compose exec ai bash
-```
+   ```bash
+   ./scripts/start.sh
+   ```
 
-## Notes
+   or `docker compose up -d`.
 
-- `docker-compose.yml` defines the full runtime stack.
-- `nginx/conf.d/default.conf` maps each domain to its service.
-- The backend is monolithic, while the repository itself is split by app.
+4. Fill in the environment files (`apps/backend/api/.env`, `apps/ai/.env`, and each front end's `.env`), then run the migrations:
+
+   ```bash
+   docker compose exec api php artisan migrate
+   ```
+
+The apps then answer on `api.localhost:8080`, `dashboard.localhost:8080`, `web.localhost:8080`, `admin.localhost:8080` and `ai.localhost:8080`. `SETUP.md` in the repo has the same steps in Arabic, in more detail.
+
+## Note
+
+This was coursework, not a product. The credit for the platform belongs to the whole team, and the original repository above is the canonical one.
